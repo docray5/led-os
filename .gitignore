@@ -1,0 +1,33 @@
+# --- C++ / CMake ---
+build/
+build-*/
+*.o
+*.obj
+*.a
+*.so
+*.out
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# --- LSP / clangd ---
+compile_commands.json
+.cache/
+
+# --- Neovim / Editors ---
+*.swp
+*.swo
+*~
+.nvim.lua
+Session.vim
+.vscode/
+.idea/
+
+# --- Secrets & Local Config ---
+.env
+.env.local
+
+# --- OS ---
+.DS_Store
+Thumbs.db
