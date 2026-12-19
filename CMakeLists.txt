@@ -10,7 +10,20 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Define executable
 add_executable(main
+    src/Canvas.cpp
+    src/Canvas.h
+    src/DemoApp.h
+    src/DisplayDriver.h
+    src/Engine.cpp
+    src/Engine.h
+    src/InputSystem.h
     src/Main.cpp
+    src/PixelApp.h
+    src/TerminalDriver.cpp
+    src/TerminalDriver.h
+    src/TerminalInput.cpp
+    src/TerminalInput.h
+    src/Types.h
 )
 
 # Specify header search paths

@@ -1,9 +1,12 @@
 #pragma once
 
 #include "Canvas.h"
+#include <cstdint>
 
 class DisplayDriver {
     public:
-        virtual void render(Canvas canvas);
+        virtual ~DisplayDriver() = default;
+        virtual void render(const Canvas& canvas) = 0;
+        virtual void setBrightness(uint8_t brightness){}
 };
 
