@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Canvas.h"
-#include "InputSystem.h"
-#include "DisplayDriver.h"
+#include "inputs/InputSystem.h"
+#include "drivers/DisplayDriver.h"
 #include <memory>
-#include "PixelApp.h"
+#include "apps/PixelApp.h"
 #include <atomic>
 
 class Engine {

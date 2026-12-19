@@ -12,22 +12,26 @@ option(ENABLE_WS2812 "Enable Raspberry Pi WS2812B-64 driver (rpi_ws281x)" OFF)
 
 # Define executable
 add_executable(main
-    src/Canvas.cpp
-    src/Canvas.h
-    src/DemoApp.h
-    src/DisplayDriver.h
-    src/Engine.cpp
-    src/Engine.h
-    src/InputSystem.h
     src/Main.cpp
-    src/PixelApp.h
-    src/TerminalDriver.cpp
-    src/TerminalDriver.h
-    src/TerminalInput.cpp
-    src/TerminalInput.h
-    src/Types.h
-    src/Ws2812Driver.cpp
-    src/Ws2812Driver.h
+
+    src/apps/DemoApp.h
+    src/apps/PixelApp.h
+
+    src/core/Canvas.cpp
+    src/core/Canvas.h
+    src/core/Engine.cpp
+    src/core/Engine.h
+    src/core/Types.h
+
+    src/drivers/DisplayDriver.h
+    src/drivers/TerminalDriver.cpp
+    src/drivers/TerminalDriver.h
+    src/drivers/Ws2812Driver.cpp
+    src/drivers/Ws2812Driver.h
+
+    src/inputs/InputSystem.h
+    src/inputs/TerminalInput.cpp
+    src/inputs/TerminalInput.h
 )
 
 # Specify header search paths

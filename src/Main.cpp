@@ -1,8 +1,8 @@
-#include "TerminalDriver.h"
-#include "TerminalInput.h"
-#include "Engine.h"
-#include "DemoApp.h"
-#include "Ws2812Driver.h"
+#include "drivers/TerminalDriver.h"
+#include "inputs/TerminalInput.h"
+#include "core/Engine.h"
+#include "apps/DemoApp.h"
+#include "drivers/Ws2812Driver.h"
 #include <exception>
 #include <iostream>
 #include <memory>
