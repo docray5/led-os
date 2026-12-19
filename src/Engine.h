@@ -5,6 +5,7 @@
 #include "DisplayDriver.h"
 #include <memory>
 #include "PixelApp.h"
+#include <atomic>
 
 class Engine {
     private:
