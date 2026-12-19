@@ -2,30 +2,54 @@
 #include "TerminalInput.h"
 #include "Engine.h"
 #include "DemoApp.h"
+#include "Ws2812Driver.h"
 #include <exception>
 #include <iostream>
 #include <memory>
 #include <csignal>
+#include <string>
 
-static Engine* enginePtr = nullptr;
+namespace {
+    static Engine* enginePtr = nullptr;
 
-void onSignal(int) {
-    if (enginePtr) enginePtr->stop();
+    void onSignal(int) {
+        if (enginePtr) enginePtr->stop();
+    }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    bool useWs = false;
+    Ws2812Config wsConfig{};
+
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--ws2812") useWs = true;
+        else if (arg == "--no-serpentine") wsConfig.serpentine = false;
+        else if (arg == "--flip-x") wsConfig.flipX = true;
+        else if (arg == "--flip-y") wsConfig.flipY = true;
+        else if (arg == "--pin" && i + 1 < argc) wsConfig.gpioPin = std::stoi(argv[++i]);
+        else if (arg == "--brightness" && i + 1 < argc) wsConfig.brightness = static_cast<uint8_t>(std::stoi(argv[++i]));
+    }
+
     try {
         std::unique_ptr<DisplayDriver> display;
-        display = std::make_unique<TerminalDriver>();
+        if (useWs) {
+            display = std::make_unique<Ws2812Driver>(wsConfig);
+        } else {
+            display = std::make_unique<TerminalDriver>();
+        }
+
         Engine engine(std::move(display), std::make_unique<TerminalInput>());
 
         enginePtr = &engine;
         std::signal(SIGINT, onSignal);
+        std::signal(SIGTERM, onSignal);
 
         engine.setApp(std::make_unique<DemoApp>());
         engine.run(30);
     } catch (std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";
+        return 1;
     }
     return 0;
 }
