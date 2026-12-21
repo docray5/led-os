@@ -1,16 +1,32 @@
 #include "Engine.h"
 
 #include <chrono>
+#include <memory>
 #include <thread>
 
 Engine::Engine(std::unique_ptr<DisplayDriver> display,
                std::unique_ptr<InputSystem> input)
-    : display_(std::move(display)), input_(std::move(input)) {}
+    : display_(std::move(display)),
+      input_(std::move(input)),
+      menuApp_(std::make_unique<MenuApp>(
+          [this](std::size_t appIndex) {
+              if (appIndex >= apps_.size()) return;
+              setApp(apps_[appIndex].get());
+          },
+          apps_)) {
+    activeApp_ = menuApp_.get();
+}
 
-void Engine::setApp(std::unique_ptr<PixelApp> app) {
-    if (currentApp_) currentApp_->onExit();
-    currentApp_ = std::move(app);
-    if (currentApp_) currentApp_->onEnter();
+void Engine::setApp(PixelApp* app) {
+    if (activeApp_ == app) return;
+    if (activeApp_) activeApp_->onExit();
+    activeApp_ = app;
+    activeApp_->onEnter();
+}
+
+void Engine::addApp(std::unique_ptr<PixelApp> app) {
+    if (!app) return;
+    apps_.push_back(std::move(app));
 }
 
 void Engine::run(int fps) {
@@ -29,21 +45,26 @@ void Engine::run(int fps) {
                 running_ = false;
                 break;
             }
-            if (currentApp_) currentApp_->onKey(*key);
+            if (activeApp_) {
+                bool handled = activeApp_->onKey(*key);
+                if (!handled && *key == Key::Back && activeApp_ != menuApp_.get()) {
+                    setApp(menuApp_.get());
+                }
+            }
         }
         if (!running_) break;
 
-        if (currentApp_) {
-            currentApp_->update(dt);
+        if (activeApp_) {
+            activeApp_->update(dt);
             canvas_.clear();
-            currentApp_->render(canvas_);
+            activeApp_->render(canvas_);
         }
         display_->render(canvas_);
 
         std::this_thread::sleep_until(now + frameTime);
     }
 
-    if (currentApp_) currentApp_->onExit();
+    if (activeApp_) activeApp_->onExit();
     canvas_.clear();
     display_->render(canvas_);
 }

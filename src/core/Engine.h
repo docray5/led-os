@@ -6,20 +6,25 @@
 #include <memory>
 #include "apps/PixelApp.h"
 #include <atomic>
+#include <vector>
+#include "apps/MenuApp.h"
 
 class Engine {
     private:
         Canvas canvas_;
         std::unique_ptr<DisplayDriver> display_;
         std::unique_ptr<InputSystem> input_;
-        std::unique_ptr<PixelApp> currentApp_;
+
         std::atomic<bool> running_{false};
+        std::vector<std::unique_ptr<PixelApp>> apps_;
+        std::unique_ptr<MenuApp> menuApp_;
+        PixelApp* activeApp_ = nullptr;
 
     public:
-        Engine(std::unique_ptr<DisplayDriver> display,
-           std::unique_ptr<InputSystem> input);
+        Engine(std::unique_ptr<DisplayDriver> display, std::unique_ptr<InputSystem> input);
         void run(int fps = 30);
-        void setApp(std::unique_ptr<PixelApp> app);
+        void setApp(PixelApp* app);
+        void addApp(std::unique_ptr<PixelApp> app);
         void stop();
 
 };

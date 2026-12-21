@@ -10,6 +10,8 @@ class PixelApp {
         virtual void render(Canvas& canvas) = 0;
         virtual void onExit() {}
         virtual void onEnter() {}
-        virtual void onKey(Key /*key*/) {}
+        virtual bool onKey(Key /*key*/) { return false; }
         virtual void update(float dt) = 0;
+
+        virtual void drawIcon(Canvas& canvas, float t) const = 0;
 };

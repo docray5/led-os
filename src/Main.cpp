@@ -45,7 +45,7 @@ int main(int argc, char* argv[]) {
         std::signal(SIGINT, onSignal);
         std::signal(SIGTERM, onSignal);
 
-        engine.setApp(std::make_unique<DemoApp>());
+        engine.addApp(std::make_unique<DemoApp>());
         engine.run(30);
     } catch (std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";
