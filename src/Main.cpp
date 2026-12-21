@@ -10,7 +10,7 @@
 #include <string>
 
 namespace {
-    static Engine* enginePtr = nullptr;
+    Engine* enginePtr = nullptr;
 
     void onSignal(int) {
         if (enginePtr) enginePtr->stop();

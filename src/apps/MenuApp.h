@@ -1,8 +1,13 @@
+#pragma once
+
 #include "apps/PixelApp.h"
 #include "core/Types.h"
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <vector>
+#include <cmath>
+#include <algorithm>
 
 class MenuApp : public PixelApp {
     private:

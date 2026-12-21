@@ -18,7 +18,7 @@ Engine::Engine(std::unique_ptr<DisplayDriver> display,
 }
 
 void Engine::setApp(PixelApp* app) {
-    if (activeApp_ == app) return;
+    if (!app || activeApp_ == app) return;
     if (activeApp_) activeApp_->onExit();
     activeApp_ = app;
     activeApp_->onEnter();
@@ -38,6 +38,7 @@ void Engine::run(int fps) {
     while (running_) {
         auto now = clock::now();
         float dt = std::chrono::duration<float>(now - last).count();
+        dt = std::clamp(dt, 0.0f, 0.1f);
         last = now;
 
         while (auto key = input_->pollKey()) {
