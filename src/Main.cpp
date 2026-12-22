@@ -1,3 +1,4 @@
+#include "apps/SnakeApp.h"
 #include "drivers/TerminalDriver.h"
 #include "inputs/TerminalInput.h"
 #include "core/Engine.h"
@@ -46,6 +47,7 @@ int main(int argc, char* argv[]) {
         std::signal(SIGTERM, onSignal);
 
         engine.addApp(std::make_unique<DemoApp>());
+        engine.addApp(std::make_unique<SnakeApp>());
         engine.run(30);
     } catch (std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";

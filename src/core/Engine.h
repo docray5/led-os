@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Canvas.h"
+#include "core/Transition.h"
 #include "inputs/InputSystem.h"
 #include "drivers/DisplayDriver.h"
 #include <memory>
@@ -19,6 +20,7 @@ class Engine {
         std::vector<std::unique_ptr<PixelApp>> apps_;
         std::unique_ptr<MenuApp> menuApp_;
         PixelApp* activeApp_ = nullptr;
+        Transition transition_;
 
     public:
         Engine(std::unique_ptr<DisplayDriver> display, std::unique_ptr<InputSystem> input);

@@ -19,6 +19,10 @@ Engine::Engine(std::unique_ptr<DisplayDriver> display,
 
 void Engine::setApp(PixelApp* app) {
     if (!app || activeApp_ == app) return;
+
+    const bool returningToMenu = (app == menuApp_.get());
+    transition_.start(canvas_, 0.45f, returningToMenu);
+
     if (activeApp_) activeApp_->onExit();
     activeApp_ = app;
     activeApp_->onEnter();
@@ -37,8 +41,7 @@ void Engine::run(int fps) {
 
     while (running_) {
         auto now = clock::now();
-        float dt = std::chrono::duration<float>(now - last).count();
-        dt = std::clamp(dt, 0.0f, 0.1f);
+        float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.1f);
         last = now;
 
         while (auto key = input_->pollKey()) {
@@ -57,8 +60,15 @@ void Engine::run(int fps) {
 
         if (activeApp_) {
             activeApp_->update(dt);
-            canvas_.clear();
-            activeApp_->render(canvas_);
+            if (transition_.isActive()) {
+                transition_.update(dt);
+                Canvas nextFrame;
+                activeApp_->render(nextFrame);
+                transition_.render(canvas_, nextFrame);
+            } else {
+                canvas_.clear();
+                activeApp_->render(canvas_);
+            }
         }
         display_->render(canvas_);
 

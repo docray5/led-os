@@ -16,12 +16,16 @@ add_executable(main
 
     src/apps/DemoApp.h
     src/apps/PixelApp.h
+    src/apps/SnakeApp.h
+    src/apps/MenuApp.h
 
     src/core/Canvas.cpp
     src/core/Canvas.h
     src/core/Engine.cpp
     src/core/Engine.h
     src/core/Types.h
+    src/core/Graphics.h
+    src/core/Transition.h
 
     src/drivers/DisplayDriver.h
     src/drivers/TerminalDriver.cpp

@@ -3,6 +3,7 @@
 #include "PixelApp.h"
 #include <algorithm>
 #include <cmath>
+#include "core/Graphics.h"
 
 class DemoApp : public PixelApp {
 public:
@@ -45,54 +46,19 @@ public:
     }
 
 
-    void drawIcon(Canvas& canvas, float t) const override {
-        static constexpr const char* kGlyphA[5] = {
-            ".#.",
-            "#.#",
-            "###",
-            "#.#",
-            "#.#",
+    void drawIcon(Canvas& canvas, float time) const override {
+        static constexpr const char* kGlyphAP[5] = {
+            ".#..##.",
+            "#.#.#.#",
+            "###.##.",
+            "#.#.#..",
+            "#.#.#..",
         };
 
-        static constexpr const char* kGlyphP[5] = {
-            "##.",
-            "#.#",
-            "##.",
-            "#..",
-            "#..",
-        };
-
-        constexpr int glyphW = 3;
-        constexpr int glyphH = 5;
-        constexpr int gap = 1;
-        const int totalW = glyphW * 2 + gap;
-        const int originX = (Canvas::width - totalW) / 2;
-        const int originY = (Canvas::height - glyphH) / 2;
-
-        for (int y = 0; y < glyphH; ++y) {
-            const int py = originY + y;
-            if (py < 0 || py >= Canvas::height) continue;
-
-            for (int x = 0; x < totalW; ++x) {
-                char cell = '.';
-                if (x < glyphW) {
-                    cell = kGlyphA[y][x];
-                } else if (x >= glyphW + gap) {
-                    cell = kGlyphP[y][x - (glyphW + gap)];
-                }
-                if (cell != '#') continue;
-
-                const int px = originX + x;
-                if (px < 0 || px >= Canvas::width) continue;
-
-                const float wave = std::sin(t * 3.0f - static_cast<float>(x) * 0.6f) * 0.5f + 0.5f;
-                const uint8_t r = static_cast<uint8_t>(std::min(255.0f, 120.0f + wave * 135.0f));
-                const uint8_t g = static_cast<uint8_t>(std::min(255.0f, 190.0f + wave * 65.0f));
-                const uint8_t b = 255;
-
-                canvas.setPixel(px, py, {r, g, b});
-            }
-        }
+        Graphics::drawMask(canvas, kGlyphAP, 0, 1, [time](int x, int /*y*/) {
+            const float wave = std::sin(time * 3.0f - static_cast<float>(x) * 0.6f) * 0.5f + 0.5f;
+            return Graphics::lerpColor({120, 190, 255}, {255, 255, 255}, wave);
+        });
     }
 
 private:
