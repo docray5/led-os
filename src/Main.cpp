@@ -1,6 +1,8 @@
 #include "apps/AmbientApp.h"
 #include "apps/CarDodgeApp.h"
+#include "apps/ClockApp.h"
 #include "apps/SnakeApp.h"
+#include "apps/TextDisplayApp.h"
 #include "drivers/TerminalDriver.h"
 #include "inputs/TerminalInput.h"
 #include "core/Engine.h"
@@ -18,6 +20,18 @@ namespace {
     void onSignal(int) {
         if (enginePtr) enginePtr->stop();
     }
+
+    void printHelp(const char* prog) {
+        std::cout
+            << "Usage: " << prog << " [options]\n"
+            << "  --ws2812               Use Raspberry Pi WS2812B LED matrix driver\n"
+            << "  --no-serpentine        Use progressive row wiring layout\n"
+            << "  --flip-x               Mirror horizontally\n"
+            << "  --flip-y               Mirror vertically\n"
+            << "  --pin <gpio>           GPIO pin (default: 18)\n"
+            << "  --brightness <0-255>   LED brightness (capped at 100 on WS2812)\n"
+            << "  --help                 Show this message\n";
+    }
 }
 
 int main(int argc, char* argv[]) {
@@ -31,7 +45,11 @@ int main(int argc, char* argv[]) {
         else if (arg == "--flip-x") wsConfig.flipX = true;
         else if (arg == "--flip-y") wsConfig.flipY = true;
         else if (arg == "--pin" && i + 1 < argc) wsConfig.gpioPin = std::stoi(argv[++i]);
-        else if (arg == "--brightness" && i + 1 < argc) wsConfig.brightness = static_cast<uint8_t>(std::stoi(argv[++i]));
+        else if (arg == "--brightness" && i + 1 < argc) wsConfig.brightness = static_cast<uint8_t>(std::clamp(std::stoi(argv[++i]), 0, 255));
+        else if (arg == "--help" || arg == "-h") {
+            printHelp(argv[0]);
+            return 0;
+        }
     }
 
     try {
@@ -52,9 +70,11 @@ int main(int argc, char* argv[]) {
         engine.addApp(std::make_unique<SnakeApp>());
         engine.addApp(std::make_unique<CarDodgeApp>());
         engine.addApp(std::make_unique<AmbientApp>());
+        engine.addApp(std::make_unique<ClockApp>());
+        engine.addApp(std::make_unique<TextDisplayApp>());
         engine.run(30);
     } catch (std::exception& e) {
-        std::cout << "Error: " << e.what() << "\n";
+        std::cerr << "Error: " << e.what() << "\n";
         return 1;
     }
     return 0;

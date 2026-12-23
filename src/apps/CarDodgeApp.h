@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <random>
+#include <string>
 #include <vector>
 
 class CarDodgeApp : public PixelApp {
@@ -22,14 +23,6 @@ private:
         int lane = 0;
         int y = -1;
         Rgb color{255, 45, 30};
-    };
-
-    static constexpr const char* kCrashMask[5] = {
-        ".#....#.",
-        "..#..#..",
-        "...##...",
-        "..#..#..",
-        ".#....#."
     };
 
     static constexpr float kBaseStepDelay = 0.32f;
@@ -193,18 +186,25 @@ private:
     }
 
     void renderGameOver(Canvas& canvas) const {
-        Graphics::drawMask(canvas, kCrashMask, 0, 0, [this](int x, int /*y*/) {
-            const float wave = std::sin(stateTimer_ * 4.0f - static_cast<float>(x) * 0.7f) * 0.5f + 0.5f;
-            return Graphics::lerpColor({255, 50, 20}, {255, 210, 40}, wave);
-        });
+        const std::string scoreText = std::to_string(score_);
 
-        const int tier = score_ / 16;
-        const int pips = (score_ > 0 && score_ % 16 == 0) ? 8 : ((score_ % 16) + 1) / 2;
-        const Rgb tierColor = (tier == 0) ? Rgb{40, 220, 80}
-                            : (tier == 1) ? Rgb{255, 200, 30}
-                                          : Rgb{60, 220, 255};
-        for (int x = 0; x < std::min(pips, Canvas::width); ++x) {
-            canvas.setPixel(x, 6, tierColor);
+        const Rgb low  = (score_ >= 50) ? Rgb{40, 180, 255}
+                       : (score_ >= 20) ? Rgb{40, 220, 90}
+                                        : Rgb{255, 55, 20};
+        const Rgb high = (score_ >= 50) ? Rgb{220, 250, 255}
+                       : (score_ >= 20) ? Rgb{120, 245, 255}
+                                        : Rgb{255, 210, 40};
+
+        auto shader = [this, low, high](int x, int /*y*/) {
+            const float wave = std::sin(stateTimer_ * 4.0f - static_cast<float>(x) * 0.7f) * 0.5f + 0.5f;
+            return Graphics::lerpColor(low, high, wave);
+        };
+
+        if (Graphics::measureText(scoreText) <= Canvas::width) {
+            Graphics::drawTextCentered(canvas, scoreText, 1, shader);
+        } else {
+            const float originX = static_cast<float>(Canvas::width) - stateTimer_ * 7.5f;
+            Graphics::drawScrollingText(canvas, scoreText, originX, 1, shader, 1, true, 5);
         }
 
         if (std::sin(stateTimer_ * 5.0f) > 0.0f) {

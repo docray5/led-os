@@ -26,15 +26,6 @@ private:
         {1, 6}, {2, 6}, {3, 6}, {4, 6}
     };
 
-    static constexpr const char* xMask[6] = {
-        ".#....#.",
-        "..#..#..",
-        "...##...",
-        "...##...",
-        "..#..#..",
-        ".#....#."
-    };
-
     static constexpr std::size_t kLen = sizeof(kBody) / sizeof(kBody[0]);
 
     enum class State {
@@ -187,11 +178,16 @@ private:
         }
     }
 
-    void renderGameOver(Canvas& canvas) const {
-        const Rgb low  = won_ ? Rgb{40, 220, 70}  : Rgb{255, 60, 20};
-        const Rgb high = won_ ? Rgb{255, 240, 80} : Rgb{255, 220, 40};
+    int score() const {
+        return body_.empty() ? 0 : static_cast<int>(body_.size()) - 1;
+    }
 
-        Graphics::drawMask(canvas, xMask, 0, 0, [this, low, high](int x, int /*y*/) {
+    void renderGameOver(Canvas& canvas) const {
+        const std::string scoreText = std::to_string(score());
+        const Rgb low  = won_ ? Rgb{40, 220, 70}  : Rgb{255, 55, 20};
+        const Rgb high = won_ ? Rgb{255, 240, 80} : Rgb{255, 215, 40};
+
+        Graphics::drawTextCentered(canvas, scoreText, 1, [this, low, high](int x, int /*y*/) {
             const float wave = std::sin(stateTimer_ * 4.0f - static_cast<float>(x) * 0.7f) * 0.5f + 0.5f;
             return Graphics::lerpColor(low, high, wave);
         });
