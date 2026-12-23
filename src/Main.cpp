@@ -1,3 +1,4 @@
+#include "apps/AmbientApp.h"
 #include "apps/CarDodgeApp.h"
 #include "apps/SnakeApp.h"
 #include "drivers/TerminalDriver.h"
@@ -50,6 +51,7 @@ int main(int argc, char* argv[]) {
         engine.addApp(std::make_unique<DemoApp>());
         engine.addApp(std::make_unique<SnakeApp>());
         engine.addApp(std::make_unique<CarDodgeApp>());
+        engine.addApp(std::make_unique<AmbientApp>());
         engine.run(30);
     } catch (std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";
