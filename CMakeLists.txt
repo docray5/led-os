@@ -18,6 +18,7 @@ add_executable(main
     src/apps/PixelApp.h
     src/apps/SnakeApp.h
     src/apps/MenuApp.h
+    src/apps/CarDodgeApp.h
 
     src/core/Canvas.cpp
     src/core/Canvas.h
