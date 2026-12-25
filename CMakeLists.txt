@@ -19,6 +19,7 @@ add_executable(main
     src/apps/SnakeApp.h
     src/apps/MenuApp.h
     src/apps/CarDodgeApp.h
+    src/apps/AudioApp.h
 
     src/core/Canvas.cpp
     src/core/Canvas.h
@@ -37,6 +38,10 @@ add_executable(main
     src/inputs/InputSystem.h
     src/inputs/TerminalInput.cpp
     src/inputs/TerminalInput.h
+
+    src/audio/AudioAnalyzer.h
+    src/audio/AudioCapture.h
+    src/audio/AudioCapture.cpp
 )
 
 # Specify header search paths
@@ -70,4 +75,10 @@ if(ENABLE_WS2812)
     # SYSTEM prevents -Wpedantic warnings from C headers inside rpi_ws281x
     target_include_directories(main SYSTEM PRIVATE ${WS2811_INCLUDE_DIR})
     target_link_libraries(main PRIVATE ${WS2811_LIBRARY} m)
+endif()
+
+option(ENABLE_ALSA "Enable Linux ALSA USB microphone capture" OFF)
+if(ENABLE_ALSA)
+    target_compile_definitions(main PRIVATE ENABLE_ALSA)
+    target_link_libraries(main PRIVATE asound)
 endif()

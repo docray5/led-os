@@ -1,4 +1,5 @@
 #include "apps/AmbientApp.h"
+#include "apps/AudioApp.h"
 #include "apps/CarDodgeApp.h"
 #include "apps/ClockApp.h"
 #include "apps/SnakeApp.h"
@@ -36,6 +37,10 @@ namespace {
 
 int main(int argc, char* argv[]) {
     bool useWs = false;
+    
+    bool audioStartUdp = false;
+    std::string audioDev = "plughw:1,0";
+    uint16_t audioPort = 5555;
     Ws2812Config wsConfig{};
 
     for (int i = 1; i < argc; ++i) {
@@ -46,6 +51,11 @@ int main(int argc, char* argv[]) {
         else if (arg == "--flip-y") wsConfig.flipY = true;
         else if (arg == "--pin" && i + 1 < argc) wsConfig.gpioPin = std::stoi(argv[++i]);
         else if (arg == "--brightness" && i + 1 < argc) wsConfig.brightness = static_cast<uint8_t>(std::clamp(std::stoi(argv[++i]), 0, 255));
+        else if (arg == "--audio-dev" && i + 1 < argc) {
+            audioDev = argv[++i];
+        } else if (arg == "--audio-port" && i + 1 < argc) {
+            audioPort = static_cast<uint16_t>(std::clamp(std::stoi(argv[++i]), 1, 65535));
+        }
         else if (arg == "--help" || arg == "-h") {
             printHelp(argv[0]);
             return 0;
@@ -66,12 +76,18 @@ int main(int argc, char* argv[]) {
         std::signal(SIGINT, onSignal);
         std::signal(SIGTERM, onSignal);
 
+        const auto audioSource = audioStartUdp
+            ? AudioCapture::Source::NetworkUdp
+            : AudioCapture::Source::UsbMic;
+
         engine.addApp(std::make_unique<DemoApp>());
         engine.addApp(std::make_unique<SnakeApp>());
         engine.addApp(std::make_unique<CarDodgeApp>());
         engine.addApp(std::make_unique<AmbientApp>());
         engine.addApp(std::make_unique<ClockApp>());
         engine.addApp(std::make_unique<TextDisplayApp>());
+        engine.addApp(std::make_unique<AudioApp>(audioDev, audioPort, audioSource));
+
         engine.run(30);
     } catch (std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
