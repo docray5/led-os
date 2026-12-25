@@ -1,5 +1,6 @@
 #include "apps/AmbientApp.h"
 #include "apps/AudioApp.h"
+#include "apps/BrightnessApp.h"
 #include "apps/CarDodgeApp.h"
 #include "apps/ClockApp.h"
 #include "apps/SnakeApp.h"
@@ -42,6 +43,12 @@ int main(int argc, char* argv[]) {
     std::string audioDev = "plughw:1,0";
     uint16_t audioPort = 5555;
     Ws2812Config wsConfig{};
+
+    const uint8_t maxBright  = useWs ? 100 : 255;
+    const uint8_t initBright = useWs
+        ? std::min<uint8_t>(wsConfig.brightness, maxBright)
+        : 255;
+    const uint8_t minBright  = useWs ? 5 : 12;
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -87,6 +94,7 @@ int main(int argc, char* argv[]) {
         engine.addApp(std::make_unique<ClockApp>());
         engine.addApp(std::make_unique<TextDisplayApp>());
         engine.addApp(std::make_unique<AudioApp>(audioDev, audioPort, audioSource));
+        engine.addApp(std::make_unique<BrightnessApp>( [&engine](uint8_t b) { engine.setBrightness(b); }, initBright, maxBright, minBright));
 
         engine.run(30);
     } catch (std::exception& e) {

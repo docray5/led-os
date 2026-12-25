@@ -103,3 +103,7 @@ void Engine::run(int fps) {
 void Engine::stop() {
     running_.store(false);
 }
+
+void Engine::setBrightness(uint8_t brightness) {
+    if (display_) display_->setBrightness(brightness);
+}

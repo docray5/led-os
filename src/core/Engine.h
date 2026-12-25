@@ -4,6 +4,7 @@
 #include "core/Transition.h"
 #include "inputs/InputSystem.h"
 #include "drivers/DisplayDriver.h"
+#include <cstdint>
 #include <memory>
 #include "apps/PixelApp.h"
 #include <atomic>
@@ -33,5 +34,6 @@ class Engine {
         void addApp(std::unique_ptr<PixelApp> app);
         void setBootAnimationEnabled(bool enabled) { bootEnabled_ = enabled; }
         void stop();
+        void setBrightness(uint8_t brightness);
 
 };
