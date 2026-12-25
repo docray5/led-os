@@ -39,6 +39,14 @@ void Engine::run(int fps) {
     auto last = clock::now();
     running_ = true;
 
+    if (activeApp_ == menuApp_.get()) {
+        activeApp_->onEnter();
+    }
+
+    if (bootEnabled_) {
+        bootAnim_.start();
+    }
+
     while (running_) {
         auto now = clock::now();
         float dt = std::clamp(std::chrono::duration<float>(now - last).count(), 0.0f, 0.1f);
@@ -47,6 +55,11 @@ void Engine::run(int fps) {
         while (auto key = input_->pollKey()) {
             if (*key == Key::Quit) {
                 running_ = false;
+                break;
+            }
+            if (bootAnim_.isActive()) {
+                bootAnim_.skip();
+                transition_.start(canvas_, 0.35f, false);
                 break;
             }
             if (activeApp_) {
@@ -58,7 +71,14 @@ void Engine::run(int fps) {
         }
         if (!running_) break;
 
-        if (activeApp_) {
+        if (bootAnim_.isActive()) {
+            bootAnim_.update(dt);
+            canvas_.clear();
+            bootAnim_.render(canvas_);
+            if (!bootAnim_.isActive()) {
+                transition_.start(canvas_, 0.45f, false);
+            }
+        } else if (activeApp_) {
             activeApp_->update(dt);
             if (transition_.isActive()) {
                 transition_.update(dt);

@@ -9,6 +9,7 @@
 #include <atomic>
 #include <vector>
 #include "apps/MenuApp.h"
+#include "core/BootAnimation.h"
 
 class Engine {
     private:
@@ -22,11 +23,15 @@ class Engine {
         PixelApp* activeApp_ = nullptr;
         Transition transition_;
 
+        bool bootEnabled_ = true;
+        BootAnimation bootAnim_;
+
     public:
         Engine(std::unique_ptr<DisplayDriver> display, std::unique_ptr<InputSystem> input);
         void run(int fps = 30);
         void setApp(PixelApp* app);
         void addApp(std::unique_ptr<PixelApp> app);
+        void setBootAnimationEnabled(bool enabled) { bootEnabled_ = enabled; }
         void stop();
 
 };

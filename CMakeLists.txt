@@ -28,6 +28,7 @@ add_executable(main
     src/core/Types.h
     src/core/Graphics.h
     src/core/Transition.h
+    src/core/BootAnimation.h
 
     src/drivers/DisplayDriver.h
     src/drivers/TerminalDriver.cpp
