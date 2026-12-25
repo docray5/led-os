@@ -2,20 +2,23 @@
 
 #include "DisplayDriver.h"
 #include <array>
+#include <atomic>
 #include <cstdint>
 
 #ifdef ENABLE_WS2812
+#include <mutex>
+#include <thread>
 #include <ws2811.h>
 #endif
 
 struct Ws2812Config {
-    int gpioPin = 18; // GPIO 18 (PWM) or GPIO 10 (SPI, avoids audio conflict)
-    int dmaChannel = 10; // Safe DMA channel on Raspberry Pi 3B
-    uint8_t brightness = 80; // Conservative default (0-255)
-    bool serpentine = true; // True for zig-zag rows, false for progressive rows
+    int gpioPin = 18;
+    int dmaChannel = 10;
+    uint8_t brightness = 80;
+    bool serpentine = true;
     bool flipX = false;
     bool flipY = false;
-    int maxCurrentMa = 1000; // Software power cap (0 = disabled)
+    int maxCurrentMa = 1000;
     double gamma = 2.2;
 };
 
@@ -31,17 +34,31 @@ class Ws2812Driver : public DisplayDriver {
         void setBrightness(uint8_t brightness) override;
 
     private:
+        struct FloatRgb {
+            float r = 0.0f;
+            float g = 0.0f;
+            float b = 0.0f;
+        };
+
         int mapIndex(int x, int y) const;
         void buildGammaLut(double gamma);
 
         Ws2812Config config_;
-        std::array<uint8_t, 256> gammaLut_{};
+        std::atomic<uint8_t> brightness_{80};
+        std::array<float, 256> gammaLut_{};
 
         constexpr static uint8_t MAX_BRIGHTNESS = 100;
 
 #ifdef ENABLE_WS2812
+        void refreshLoop();
+
         ws2811_t ledstring_{};
         bool initialized_ = false;
+
+        std::mutex targetMutex_;
+        std::array<FloatRgb, Canvas::pixelsCount> targetRgb_{};
+        std::atomic<bool> running_{false};
+        std::thread refreshThread_;
 #endif
 };
 

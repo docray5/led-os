@@ -35,7 +35,7 @@ void Engine::addApp(std::unique_ptr<PixelApp> app) {
 
 void Engine::run(int fps) {
     using clock = std::chrono::steady_clock;
-    auto frameTime = std::chrono::milliseconds(1000 / fps);
+    auto frameTime = std::chrono::microseconds(1000000 / fps);
     auto last = clock::now();
     running_ = true;
 

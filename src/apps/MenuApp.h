@@ -282,7 +282,7 @@ private:
         const std::size_t count = totalSlots();
 
         prevApp_ = selectedApp_;
-        slideDir_ = (count / 2 - selectedApp_ >= 0) ? 1 : -1;
+        slideDir_ = (selectedApp_ > count / 2) ? 1 : -1;
         selectedApp_ = 0;
         slideProgress_ = 0.0f;
         dotsTimer_ = kDotsHoldDuration + kDotsFadeDuration;

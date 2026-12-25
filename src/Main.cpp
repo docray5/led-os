@@ -96,7 +96,7 @@ int main(int argc, char* argv[]) {
         engine.addApp(std::make_unique<AudioApp>(audioDev, audioPort, audioSource));
         engine.addApp(std::make_unique<BrightnessApp>( [&engine](uint8_t b) { engine.setBrightness(b); }, initBright, maxBright, minBright));
 
-        engine.run(30);
+        engine.run(useWs ? 60 : 30);
     } catch (std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
         return 1;

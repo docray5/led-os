@@ -101,7 +101,7 @@ public:
 
         for (int y = 0; y < Canvas::height; ++y) {
             for (int x = 0; x < Canvas::width; ++x) {
-                canvas.setPixel(x, y, {3, 5, 12});
+                canvas.setPixel(x, y, {0, 0, 0});
             }
         }
 
@@ -110,7 +110,7 @@ public:
             const float fill = std::clamp(filledRows - fromBottom, 0.0f, 1.0f);
             if (fill > 0.01f) {
                 const float halo = fill * (0.14f + 0.16f * displayLevel_ + 0.12f * adjustFlash);
-                const Rgb glow = Graphics::lerpColor({3, 5, 12}, {255, 175, 45}, halo);
+                const Rgb glow = Graphics::lerpColor({0, 0, 0}, {255, 175, 45}, halo);
                 canvas.setPixel(1, y, glow);
                 canvas.setPixel(6, y, glow);
             }
